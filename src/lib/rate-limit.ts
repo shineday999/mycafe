@@ -26,6 +26,16 @@ export interface RateLimiter {
   clear(kv: KVNamespace | undefined, ip: string): Promise<void>;
 }
 
+// KV 沒有綁定時限流會「靜默放行」,所以至少要留下一次警告,讓設定錯誤看得見
+const warnedMissingKv = new Set<string>();
+function warnMissingKv(prefix: string): void {
+  if (warnedMissingKv.has(prefix)) return;
+  warnedMissingKv.add(prefix);
+  console.warn(
+    `[rate-limit ${prefix}] KV 未繫結(RATE_LIMIT),限流未生效(fail open)`,
+  );
+}
+
 export function createRateLimiter(opts: RateLimiterOptions): RateLimiter {
   const { prefix, maxAttempts, windowMs, lockoutMs } = opts;
   // KV expirationTtl 最小 60 秒
@@ -46,7 +56,10 @@ export function createRateLimiter(opts: RateLimiterOptions): RateLimiter {
 
   return {
     async check(kv, ip) {
-      if (!kv) return { allowed: true };
+      if (!kv) {
+        warnMissingKv(prefix);
+        return { allowed: true };
+      }
       const rec = await read(kv, ip);
       const now = Date.now();
       if (rec && rec.lockedUntil > now) {
@@ -59,7 +72,10 @@ export function createRateLimiter(opts: RateLimiterOptions): RateLimiter {
     },
 
     async recordFailure(kv, ip) {
-      if (!kv) return;
+      if (!kv) {
+        warnMissingKv(prefix);
+        return;
+      }
       const now = Date.now();
       const prev = await read(kv, ip);
       const rec: AttemptRecord =

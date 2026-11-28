@@ -1,4 +1,6 @@
 import type { APIRoute } from "astro";
+import { env } from "cloudflare:workers";
+import { createRateLimiter } from "../../lib/rate-limit";
 import { getDB, genId } from "../../lib/db";
 import {
   sendEmailSafely,
@@ -6,7 +8,24 @@ import {
   contactNotificationEmail,
 } from "../../lib/email";
 
+// 防濫用:同一個 IP 每小時最多 5 則留言(留言會觸發寄信通知)
+const limiter = createRateLimiter({
+  prefix: "contact-rl",
+  maxAttempts: 5,
+  windowMs: 60 * 60 * 1000,
+  lockoutMs: 60 * 60 * 1000,
+});
+
 export const POST: APIRoute = async (ctx) => {
+  const ip = ctx.request.headers.get("CF-Connecting-IP") ?? "unknown";
+  const gate = await limiter.check(env?.RATE_LIMIT, ip);
+  if (!gate.allowed) {
+    return new Response("Too many requests", {
+      status: 429,
+      headers: { "Retry-After": String(gate.retryAfter ?? 3600) },
+    });
+  }
+
   const form = await ctx.request.formData();
   const name = String(form.get("name") ?? "");
   const email = String(form.get("email") ?? "");
@@ -24,6 +43,9 @@ export const POST: APIRoute = async (ctx) => {
   if (!email.includes("@") || email.length > 254) {
     return new Response("Invalid email", { status: 400 });
   }
+
+  // 每次有效的送出都計次
+  await limiter.recordFailure(env?.RATE_LIMIT, ip);
 
   const db = getDB();
   const id = genId("inq");

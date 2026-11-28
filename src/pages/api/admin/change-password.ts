@@ -47,7 +47,7 @@ export const POST: APIRoute = async (ctx) => {
   const redirectTo = safeRedirect(form.get("redirect"), "/admin");
   // 只信任 Cloudflare 注入的 CF-Connecting-IP,不採用可偽造的 X-Forwarded-For
   const ip = ctx.request.headers.get("CF-Connecting-IP") ?? "unknown";
-  const kv = env?.SESSION;
+  const kv = env?.RATE_LIMIT;
 
   // 1. Rate limit
   const rl = await limiter.check(kv, ip);

@@ -106,3 +106,21 @@ describe("createRateLimiter", () => {
     await rl.clear(bad, "x");
   });
 });
+
+describe("KV 未綁定(曾經讓限流靜默失效)", () => {
+  it("仍然放行,但會留下警告,且同一個 prefix 只警告一次", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const l = createRateLimiter({
+      prefix: "missing-kv-test",
+      maxAttempts: 5,
+      windowMs: MIN,
+      lockoutMs: MIN,
+    });
+    expect(await l.check(undefined, "1.1.1.1")).toEqual({ allowed: true });
+    await l.recordFailure(undefined, "1.1.1.1");
+    await l.check(undefined, "1.1.1.1");
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toContain("missing-kv-test");
+    warn.mockRestore();
+  });
+});

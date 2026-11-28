@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers";
 import { setSessionCookie, verifyPassword } from "../../../lib/auth";
 
 // 登入限流：同 IP 15 分鐘內失敗 5 次即鎖定 15 分鐘。
-// 計數存在 KV（SESSION），跨 Worker 例項、重新部署都有效。
+// 計數存在 KV（RATE_LIMIT），跨 Worker 例項、重新部署都有效。
 // KV 為最終一致，極短時間內的並發請求可能少算幾次，足以擋住暴力破解。
 const MAX_ATTEMPTS = 5;
 const WINDOW_MS = 15 * 60 * 1000;
@@ -94,7 +94,7 @@ export const POST: APIRoute = async (ctx) => {
   const password = String(form.get("password") ?? "");
   // 只信任 Cloudflare 注入的 CF-Connecting-IP，不採用可偽造的 X-Forwarded-For
   const ip = ctx.request.headers.get("CF-Connecting-IP") ?? "unknown";
-  const kv = env?.SESSION;
+  const kv = env?.RATE_LIMIT;
   const rl = await checkRateLimit(kv, ip);
   if (!rl.allowed) {
     return new Response(`Too many attempts. Try again in ${rl.retryAfter}s.`, {

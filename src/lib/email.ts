@@ -1,9 +1,9 @@
-// Email integration — Resend API
-// 計畫書 Phase 5+ 改用 Cloudflare Email Service(原本是 Resend,但改用自有網域 0061qwen.cc.cd 的信箱)
-// 需要在 CF Dashboard → Email → Sending 驗證 0061qwen.cc.cd 域 + 設 DKIM
+// Email integration — Resend HTTPS API(實際寄送在 ./resend.ts)
+// 寄件網域(EMAIL_FROM 的網域,目前 0061qwen.cc.cd)必須已在 Resend 驗證(SPF / DKIM)。
 // F-05: universal safe() HTML escape for email templates
 
 import { env } from "cloudflare:workers";
+import { sendViaResend } from "./resend";
 
 interface EmailEnv {
   RESEND_API_KEY?: string;
@@ -35,7 +35,11 @@ export function safe(value: unknown): string {
   return String(value).replace(/[&<>"']/g, (ch) => HTML_ESCAPE_MAP[ch] ?? ch);
 }
 
-export type EmailResult = { ok: boolean; id?: string; error?: string };
+export type EmailResult = {
+  ok: boolean;
+  id?: string | undefined;
+  error?: string | undefined;
+};
 
 export async function sendEmail(
   env: EmailEnv,
@@ -48,29 +52,16 @@ export async function sendEmail(
     return { ok: false, error: "no_credentials" };
   }
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-    },
-    body: JSON.stringify({
-      from: env.EMAIL_FROM ?? DEFAULT_FROM,
-      to: [params.to],
-      subject: params.subject,
-      html: params.html,
-      text: params.text,
-      reply_to: params.replyTo ?? env.EMAIL_REPLY_TO ?? DEFAULT_REPLY_TO,
-    }),
+  // 實際寄送交給 sendViaResend:驗證收件人/寄件人、清除標頭換行(防標頭注入)、
+  // 遇到 429(Resend 每秒 2 次上限)自動重試一次
+  return sendViaResend(env, {
+    from: env.EMAIL_FROM ?? DEFAULT_FROM,
+    to: params.to,
+    subject: params.subject,
+    html: params.html,
+    text: params.text,
+    replyTo: params.replyTo ?? env.EMAIL_REPLY_TO ?? DEFAULT_REPLY_TO,
   });
-
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    console.error(`[email] Resend error ${res.status}: ${body}`);
-    return { ok: false, error: `resend_${res.status}` };
-  }
-  const data = (await res.json()) as { id?: string };
-  return data.id ? { ok: true, id: data.id } : { ok: true };
 }
 
 /**

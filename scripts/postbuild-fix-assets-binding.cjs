@@ -74,6 +74,8 @@ if (fs.existsSync(wranglerJsonPath)) {
   // but wrangler 4.147.0 rejects SESSION bindings missing "id" field.
   // mycafe uses own cookie-based auth (setSessionCookie, not Astro session driver),
   // so it's safe to drop the empty SESSION binding entirely.
+  // ⚠️ 只能刪 Astro 的 SESSION。我們自己的限流 KV 必須叫別的名字(RATE_LIMIT),
+  //    否則會被一起刪掉,限流就會靜默失效(曾經發生過:登入限流從未生效)。
   if (Array.isArray(cfg.kv_namespaces)) {
     const before = cfg.kv_namespaces.length;
     cfg.kv_namespaces = cfg.kv_namespaces.filter(
@@ -84,6 +86,13 @@ if (fs.existsSync(wranglerJsonPath)) {
         "[postbuild] ✓ removed SESSION binding (mycafe uses own cookie auth, not Astro session)",
       );
     }
+  }
+  // 保險:限流用的 KV 不見就讓建置失敗,不要上線一個沒有限流的網站
+  if (!(cfg.kv_namespaces ?? []).some((kv) => kv.binding === "RATE_LIMIT")) {
+    console.error(
+      "[postbuild] ✗ 建置結果缺少 RATE_LIMIT KV 綁定:登入/改密碼/表單限流會失效。請檢查 wrangler.jsonc 的 kv_namespaces。",
+    );
+    process.exit(1);
   }
   fs.writeFileSync(wranglerJsonPath, JSON.stringify(cfg));
   console.log(

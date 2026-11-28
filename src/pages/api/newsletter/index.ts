@@ -1,10 +1,36 @@
 import type { APIRoute } from "astro";
+import { env } from "cloudflare:workers";
 import { getDB, genId } from "../../../lib/db";
+import {
+  emailEnvFromContext,
+  sendEmailSafely,
+  welcomeNewsletterEmail,
+} from "../../../lib/email";
+import { markWelcomeSent, subscribe } from "../../../lib/newsletter";
+import { createRateLimiter } from "../../../lib/rate-limit";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ALLOWED_LOCALES = new Set(["zh-Hant"]);
 
+// 防濫用:這個表單會「對任意信箱寄信」,必須限流,否則可被拿來對陌生人狂寄信、
+// 耗盡寄信額度並傷害寄件網域信譽。同一個 IP 每小時最多 5 次。
+const limiter = createRateLimiter({
+  prefix: "newsletter-rl",
+  maxAttempts: 5,
+  windowMs: 60 * 60 * 1000,
+  lockoutMs: 60 * 60 * 1000,
+});
+
 export const POST: APIRoute = async (ctx) => {
+  const ip = ctx.request.headers.get("CF-Connecting-IP") ?? "unknown";
+  const gate = await limiter.check(env?.RATE_LIMIT, ip);
+  if (!gate.allowed) {
+    return new Response("Too many requests", {
+      status: 429,
+      headers: { "Retry-After": String(gate.retryAfter ?? 3600) },
+    });
+  }
+
   const form = await ctx.request.formData();
   const email = String(form.get("email") ?? "")
     .trim()
@@ -18,25 +44,45 @@ export const POST: APIRoute = async (ctx) => {
     return new Response("Invalid email", { status: 400 });
   }
 
+  // 每次有效的嘗試都計次(不只是失敗)
+  await limiter.recordFailure(env?.RATE_LIMIT, ip);
+
   const db = getDB();
   const id = genId("sub");
-  const now = Math.floor(Date.now() / 1000);
-
+  let inserted = false;
   try {
-    // INSERT OR IGNORE: dedupe 同 email 不重複 row
-    // welcome 信寄送由 scripts/send-newsletter-welcome.mjs (Wave 30.5 OAuth2 SMTP) 處理
-    // Workers 無法 raw TCP → /api/newsletter 不寄 re,只 render D1 INSERT → batch sender 撈 welcome_sent_at IS NULL 補寄
-    await db
-      .prepare(
-        "INSERT OR IGNORE INTO newsletter_subscribers (id, email, locale, status, source, created_at, updated_at) VALUES (?, ?, ?, 'active', 'footer_form', ?, ?)",
-      )
-      .bind(id, email, locale, now, now)
-      .run();
+    ({ inserted } = await subscribe(db, {
+      id,
+      email,
+      locale,
+      now: Math.floor(Date.now() / 1000),
+    }));
   } catch (e) {
     console.error("[newsletter] insert failed", e);
     return new Response("DB error", { status: 500 });
   }
 
-  // 303 redirect 回首頁帶 subscribed=1 query → Footer 顯示成功訊息
+  // 只有「新訂閱」才即時寄歡迎信;寄成功才記錄 welcome_sent_at(失敗不影響訂閱)
+  if (inserted) {
+    const siteName =
+      ctx.locals.siteSettings?.siteName?.[locale] ??
+      ctx.locals.siteSettings?.siteName?.["zh-Hant"] ??
+      "喝三杯咖啡";
+    const t = welcomeNewsletterEmail(email, locale, siteName);
+    const r = await sendEmailSafely(
+      emailEnvFromContext(),
+      { to: email, subject: t.subject, html: t.html, text: t.text },
+      "newsletter welcome",
+    );
+    if (r.ok) {
+      try {
+        await markWelcomeSent(db, id, Math.floor(Date.now() / 1000));
+      } catch (e) {
+        console.error("[newsletter] mark welcome_sent_at failed", e);
+      }
+    }
+  }
+
+  // 303 redirect 回首頁帶 subscribed=1 → Footer 顯示成功訊息
   return ctx.redirect("/?subscribed=1", 303);
 };

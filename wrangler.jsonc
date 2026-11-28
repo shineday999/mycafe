@@ -22,7 +22,10 @@
   ],
   "kv_namespaces": [
     { "binding": "I18N", "id": "97403ca1a3b245089e8364ffc98197eb" },
-    { "binding": "SESSION", "id": "0e89a95b442b4f6482e49348512aacc4" },
+    // 限流計數(登入、改密碼、聯絡表單、電子報)。
+    // 不能叫 SESSION:建置後處理(scripts/postbuild-fix-assets-binding.cjs)會刪除所有名為
+    // SESSION 的綁定(Astro 轉接器自動加的空綁定),導致限流從未生效。
+    { "binding": "RATE_LIMIT", "id": "0e89a95b442b4f6482e49348512aacc4" },
   ],
   "ai": { "binding": "AI" },
   "vars": {

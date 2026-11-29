@@ -651,12 +651,13 @@ main li {
 
 /* === 首頁大標字體(繁中語系):霞鶩文楷 TC,要換字體只改下面這一行 === */
 :root {
-  --font-hero: "Cactus Classical Serif", "Noto Serif TC", "Songti TC", serif;
+  --font-hero:
+    "Chocolate Classical Sans", "Noto Sans TC", "PingFang TC", sans-serif;
 }
 :lang(zh) main [data-home-hero] .hero-text h1 {
   font-family: var(--font-hero);
   font-weight: 400;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   line-height: 1.12;
   font-synthesis: none;
 }

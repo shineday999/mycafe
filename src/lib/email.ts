@@ -144,8 +144,8 @@ export function orderConfirmationEmail(
       </table>`
     : `<p>${safe(itemsSummary)}</p>`;
   const html = `
-    <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-      <h2 style="color: #322216; font-family: Georgia, serif;">感謝您的預訂</h2>
+    <div style="font-family: -apple-system,'Segoe UI','Noto Sans TC','PingFang TC','Microsoft JhengHei',Arial,sans-serif; line-height: 1.8; max-width: 600px; margin: 0 auto; padding: 20px;">
+      <h2 style="margin:0 0 14px;color:#322216;font-family:Georgia,'Noto Serif TC','Songti TC',serif;font-size:26px;line-height:1.35;font-weight:600;">感謝您的預訂</h2>
       <p>${safe(customerName)} 您好,</p>
       <p>我們已收到您的預訂單 <strong>${safe(orderId)}</strong>,內容如下:</p>
       ${table}
@@ -173,8 +173,8 @@ export function contactNotificationEmail(
   // F-05: 先 safe() 再 replace \n → <br>,避免 \n 注入 HTML
   const safeMessage = safe(message).replace(/\n/g, "<br>");
   const html = `
-    <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-      <h2 style="color: #322216;">新訊息</h2>
+    <div style="font-family: -apple-system,'Segoe UI','Noto Sans TC','PingFang TC','Microsoft JhengHei',Arial,sans-serif; line-height: 1.8; max-width: 600px; margin: 0 auto; padding: 20px;">
+      <h2 style="margin:0 0 14px;color:#322216;font-family:Georgia,'Noto Serif TC','Songti TC',serif;font-size:26px;line-height:1.35;font-weight:600;">新訊息</h2>
       <p><strong>${safe(name)}</strong> (${safe(email)}) 留言:</p>
       <blockquote style="border-left: 3px solid #C9925B; padding-left: 12px; color: #5b4e44;">
         ${safeMessage}

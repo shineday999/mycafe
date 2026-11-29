@@ -102,7 +102,9 @@ html,
 body {
   background-color: var(--color-bg-base);
   color: var(--color-text-primary);
-  font-family: Inter, "Noto Sans SC", system-ui, sans-serif;
+  font-family:
+    Inter, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui,
+    sans-serif;
   line-height: 1.85; /* 東方禪意寬鬆行高 */
   -webkit-font-smoothing: antialiased;
   font-feature-settings:
@@ -116,7 +118,7 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: "Cormorant Garamond", "Noto Serif SC", Georgia, serif;
+  font-family: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
   font-weight: 400;
   line-height: 1.2;
   color: var(--color-text-primary);
@@ -616,4 +618,33 @@ header[data-header] button[aria-haspopup="listbox"]:hover {
     transition: none !important;
     transform: none !important;
   }
+}
+
+/* === 字體大改造:標題襯線(Noto Serif TC)/ 內文無襯線(Noto Sans TC + Inter) === */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+body {
+  font-size: 1.0625rem;
+  line-break: strict;
+}
+main h1,
+main h2,
+main h3 {
+  text-wrap: balance;
+}
+main p,
+main li {
+  text-wrap: pretty;
+}
+:where(:lang(zh)) main :is(h2, h3, h4) {
+  letter-spacing: 0.02em;
+}
+/* 中文沒有真正的斜體,瀏覽器會硬把字壓斜,很難看:繁中語系一律正體 */
+:lang(zh) .italic,
+:lang(zh) em,
+:lang(zh) cite {
+  font-style: normal;
 }

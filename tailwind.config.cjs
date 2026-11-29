@@ -56,8 +56,21 @@ module.exports = {
         error: "var(--color-error)",
       },
       fontFamily: {
-        serif: ['"Cormorant Garamond"', '"Noto Serif SC"', "Georgia", "serif"],
-        sans: ["Inter", '"Noto Sans SC"', "system-ui", "sans-serif"],
+        serif: [
+          '"Noto Serif TC"',
+          '"Songti TC"',
+          '"PMingLiU"',
+          "Georgia",
+          "serif",
+        ],
+        sans: [
+          "Inter",
+          '"Noto Sans TC"',
+          '"PingFang TC"',
+          '"Microsoft JhengHei"',
+          "system-ui",
+          "sans-serif",
+        ],
       },
       fontSize: {
         display: ["5rem", { lineHeight: "1.05", letterSpacing: "-0.02em" }],

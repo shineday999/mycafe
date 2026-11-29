@@ -46,3 +46,40 @@ export async function markWelcomeSent(
     .bind(now, id)
     .run();
 }
+
+/** 取消訂閱;回傳是否真的有改到(已取消過則為 false) */
+export async function unsubscribe(
+  db: D1Database,
+  email: string,
+  now: number,
+): Promise<boolean> {
+  const r = await db
+    .prepare(
+      "UPDATE newsletter_subscribers SET status = 'unsubscribed', updated_at = ? WHERE email = ? AND status != 'unsubscribed'",
+    )
+    .bind(now, email)
+    .run();
+  return (r.meta?.changes ?? 0) > 0;
+}
+
+/** 曾取消的人重新訂閱:改回 active 並回傳 id(需要重寄歡迎信);沒有則回傳 null */
+export async function reactivate(
+  db: D1Database,
+  email: string,
+  now: number,
+): Promise<string | null> {
+  const row = await db
+    .prepare(
+      "SELECT id FROM newsletter_subscribers WHERE email = ? AND status = 'unsubscribed'",
+    )
+    .bind(email)
+    .first<{ id: string }>();
+  if (!row) return null;
+  await db
+    .prepare(
+      "UPDATE newsletter_subscribers SET status = 'active', updated_at = ?, welcome_sent_at = NULL WHERE id = ?",
+    )
+    .bind(now, row.id)
+    .run();
+  return row.id;
+}

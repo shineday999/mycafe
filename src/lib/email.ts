@@ -186,37 +186,113 @@ export function contactNotificationEmail(
   return { subject, html, text };
 }
 
+const WELCOME_ORIGIN = "https://mycafe.de5.net";
+
 export function welcomeNewsletterEmail(
   email: string,
   locale: string,
   siteName: string,
+  unsubscribeUrl?: string,
 ): { subject: string; html: string; text: string } {
-  // Wave 30.3: siteName 從 siteSettings 拿(4-tier fallback 在 caller 端算好傳入)
   const safeName = safe(siteName);
   const safeEmail = safe(email);
-  const subjects: Record<string, string> = {
-    "zh-Hant": `歡迎訂閱 ${safeName}`,
-  };
-  const bodies: Record<string, { html: string; text: string }> = {
-    "zh-Hant": {
-      html: `<p>${safeEmail} 您好,</p>
-        <p>感謝訂閱 ${safeName}。我們會不定期寄出咖啡知識、新到的咖啡豆與沖煮小筆記。</p>
-        <p>若您願意,也可以從 <a href="https://mycafe.de5.net/quiz">口味測驗</a> 開始,讓我們更瞭解您喜歡的風味。</p>
-        <p>—— ${safeName}</p>`,
-      text: `${email} 您好,感謝訂閱 ${safeName}。我們會不定期寄出咖啡知識、新到的咖啡豆與沖煮小筆記。`,
-    },
-  };
-  const subject = subjects[locale] ?? subjects["zh-Hant"] ?? "";
-  const body = bodies[locale] ?? bodies["zh-Hant"] ?? { html: "", text: "" };
+  const subject = `歡迎訂閱 ${safeName}`;
+  const quizUrl = `${WELCOME_ORIGIN}/quiz`;
+  const shopUrl = `${WELCOME_ORIGIN}/products`;
+  const sans =
+    "-apple-system,'Segoe UI','Noto Sans TC','PingFang TC','Microsoft JhengHei',Arial,sans-serif";
+  const serif = "Georgia,'Noto Serif TC','Songti TC',serif";
+
+  const item = (icon: string, title: string, desc: string) => `
+    <tr>
+      <td width="48" valign="top" style="padding:0 14px 20px 0;">
+        <div style="width:44px;height:44px;line-height:44px;border-radius:12px;background:#F3E4D3;text-align:center;font-size:22px;">${icon}</div>
+      </td>
+      <td valign="top" style="padding:0 0 20px 0;">
+        <div style="font-size:16px;font-weight:600;color:#322216;margin:0 0 4px;">${title}</div>
+        <div style="font-size:14px;line-height:1.7;color:#6b5a4d;">${desc}</div>
+      </td>
+    </tr>`;
+
+  const unsubLine = unsubscribeUrl
+    ? `不想再收到?<a href="${safe(unsubscribeUrl)}" style="color:#8A4B1F;text-decoration:underline;">點此取消訂閱</a>。`
+    : "若不想再收到,直接回覆這封信告訴我們,我們會立即取消。";
+
   const html = `
-    <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-      <h2 style="color: #322216; font-family: Georgia, serif;">${safeName}</h2>
-      ${body.html}
-      <hr style="border: none; border-top: 1px solid #e7dfda; margin: 24px 0;" />
-      <p style="color: #8A938A; font-size: 12px;">
-        ${safeName} · 精品咖啡知識與產品 · weider@0061qwen.cc.cd
-      </p>
-    </div>
-  `;
-  return { subject, html, text: body.text };
+<div lang="${safe(locale)}" style="margin:0;padding:0;background:#F3ECE2;font-family:${sans};">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">新豆上架、沖煮小筆記與咖啡知識,我們會不定期寄給你。</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F3ECE2;">
+    <tr>
+      <td align="center" style="padding:28px 12px;">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;">
+          <tr>
+            <td align="center" bgcolor="#322216" style="background:#322216;padding:34px 32px 30px;">
+              <div style="font-size:11px;letter-spacing:4px;color:#E7C3A0;text-transform:uppercase;margin:0 0 10px;">Coffee Newsletter</div>
+              <div style="font-family:${serif};font-size:30px;line-height:1.2;color:#F7F1E8;letter-spacing:2px;">${safeName}</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:40px 36px 8px;">
+              <h1 style="margin:0 0 14px;font-family:${serif};font-size:26px;line-height:1.35;color:#322216;font-weight:600;">歡迎加入,一起把咖啡喝懂</h1>
+              <p style="margin:0 0 10px;font-size:15px;line-height:1.8;color:#4a3b30;">${safeEmail} 您好,</p>
+              <p style="margin:0 0 6px;font-size:15px;line-height:1.8;color:#4a3b30;">感謝訂閱 ${safeName}。我們會不定期寄出實用又不囉嗦的內容,你會收到:</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:14px 36px 0;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                ${item("☕", "新豆上架", "第一時間知道哪些產地、哪些烘焙度的新豆到貨。")}
+                ${item("🫖", "沖煮小筆記", "水溫、研磨、粉水比,一次講一個重點,新手也看得懂。")}
+                ${item("📖", "咖啡知識", "從產區到風味,慢慢把咖啡喝懂。")}
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:6px 36px 12px;">
+              <p style="margin:0 0 18px;font-size:15px;line-height:1.8;color:#4a3b30;">不知道從哪支豆子開始?先做個 1 分鐘的口味測驗吧。</p>
+              <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 auto;">
+                <tr>
+                  <td align="center" bgcolor="#8A4B1F" style="border-radius:10px;background:#8A4B1F;">
+                    <a href="${quizUrl}" style="display:inline-block;padding:15px 38px;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:10px;">開始口味測驗 →</a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:18px 0 0;font-size:14px;color:#6b5a4d;">或者,<a href="${shopUrl}" style="color:#8A4B1F;text-decoration:underline;">先逛逛商品</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:30px 36px 8px;">
+              <div style="border-top:1px solid #E7DFDA;"></div>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:10px 36px 34px;">
+              <p style="margin:0 0 8px;font-size:12px;line-height:1.8;color:#8A7B6E;">你收到這封信,是因為 ${safeEmail} 在 ${safeName} 訂閱了電子報。<br />${unsubLine}</p>
+              <p style="margin:0;font-size:12px;color:#8A7B6E;">${safeName} · 精品咖啡知識與產品 · weider@0061qwen.cc.cd</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</div>`;
+
+  const text = [
+    `${email} 您好,`,
+    "",
+    `感謝訂閱 ${siteName}!我們會不定期寄出:`,
+    "- 新豆上架",
+    "- 沖煮小筆記",
+    "- 咖啡知識",
+    "",
+    `不知道從哪支豆子開始?做個口味測驗:${quizUrl}`,
+    `逛逛商品:${shopUrl}`,
+    "",
+    unsubscribeUrl
+      ? `不想再收到?取消訂閱:${unsubscribeUrl}`
+      : "若不想再收到,直接回覆這封信告訴我們即可。",
+    `—— ${siteName}`,
+  ].join("\n");
+
+  return { subject, html, text };
 }

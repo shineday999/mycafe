@@ -8,6 +8,44 @@ import { defaultLocale, type Locale, localizedPath } from "../i18n/config";
 const locale = (Astro.locals.locale ?? defaultLocale) as Locale;
 const messages = (Astro.locals.messages ?? {}) as Record<string, unknown>;
 const t = createT(messages);
+const nlMsgsAll: Record<string, Record<string, string>> = {
+  "zh-Hant": {
+    sending: "送出中…",
+    success: "訂閱成功!歡迎信已寄到你的信箱,沒看到的話請檢查垃圾郵件匣。",
+    already: "這個 Email 已經訂閱過了,謝謝你的支持!",
+    invalid: "Email 格式看起來不太對,請再確認一次。",
+    rate: "嘗試次數太多,請稍後再試。",
+    error: "訂閱失敗,請稍後再試一次。",
+  },
+  en: {
+    sending: "Sending…",
+    success:
+      "You're in! A welcome email is on its way. Check your spam folder if you don't see it.",
+    already: "This email is already subscribed. Thank you!",
+    invalid: "That email doesn't look right. Please check and try again.",
+    rate: "Too many attempts. Please try again later.",
+    error: "Something went wrong. Please try again.",
+  },
+  "ms-MY": {
+    sending: "Menghantar…",
+    success:
+      "Berjaya melanggan! E-mel alu-aluan telah dihantar. Semak folder spam jika tidak ditemui.",
+    already: "E-mel ini sudah melanggan. Terima kasih!",
+    invalid: "Format e-mel tidak betul. Sila semak semula.",
+    rate: "Terlalu banyak percubaan. Sila cuba lagi nanti.",
+    error: "Berlaku ralat. Sila cuba lagi.",
+  },
+  "id-ID": {
+    sending: "Mengirim…",
+    success:
+      "Berhasil berlangganan! Email selamat datang sudah dikirim. Cek folder spam jika belum terlihat.",
+    already: "Email ini sudah berlangganan. Terima kasih!",
+    invalid: "Format email tampaknya salah. Silakan periksa lagi.",
+    rate: "Terlalu banyak percobaan. Silakan coba lagi nanti.",
+    error: "Terjadi kesalahan. Silakan coba lagi.",
+  },
+};
+const nlMsgs = nlMsgsAll[locale] ?? nlMsgsAll["zh-Hant"] ?? {};
 
 const sections = [
   {
@@ -186,3 +224,70 @@ const { siteName, themeLabel = "", subThemeLabel = "" } = Astro.props;
     </div>
   </div>
 </footer>
+
+<script define:vars={{ nlMsgs }}>
+  document
+    .querySelectorAll('form[action="/api/newsletter"]')
+    .forEach((form) => {
+      if (form.dataset.nlBound) return;
+      form.dataset.nlBound = "1";
+      const box = document.createElement("div");
+      box.setAttribute("role", "status");
+      box.setAttribute("aria-live", "polite");
+      box.hidden = true;
+      form.insertAdjacentElement("afterend", box);
+
+      const show = (ok, text) => {
+        box.hidden = false;
+        box.style.cssText =
+          "display:flex;align-items:flex-start;gap:10px;margin-top:14px;max-width:28rem;padding:14px 16px;border-radius:12px;font-size:15px;line-height:1.6;font-weight:500;border:1px solid " +
+          (ok
+            ? "#9fd8ae;background:#e8f6ec;color:#14532d"
+            : "#f0b4ae;background:#fdecea;color:#7f1d1d");
+        box.replaceChildren();
+        const icon = document.createElement("span");
+        icon.setAttribute("aria-hidden", "true");
+        icon.style.cssText = "font-size:20px;line-height:1.4;font-weight:700";
+        icon.textContent = ok ? "✓" : "!";
+        const msg = document.createElement("span");
+        msg.textContent = text;
+        box.append(icon, msg);
+      };
+
+      form.addEventListener("submit", async (ev) => {
+        if (!window.fetch || !window.FormData) return;
+        ev.preventDefault();
+        const btn = form.querySelector('button[type="submit"]');
+        const label = btn ? btn.textContent : "";
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = nlMsgs.sending;
+        }
+        try {
+          const res = await fetch(form.getAttribute("action"), {
+            method: "POST",
+            body: new FormData(form),
+            headers: { Accept: "application/json" },
+          });
+          if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            show(true, data.already ? nlMsgs.already : nlMsgs.success);
+            form.reset();
+          } else if (res.status === 429) {
+            show(false, nlMsgs.rate);
+          } else if (res.status === 400) {
+            show(false, nlMsgs.invalid);
+          } else {
+            show(false, nlMsgs.error);
+          }
+        } catch {
+          show(false, nlMsgs.error);
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = label;
+          }
+        }
+      });
+    });
+</script>

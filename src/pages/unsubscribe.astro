@@ -1,0 +1,115 @@
+---
+import Layout from "@layouts/Layout.astro";
+import { env } from "cloudflare:workers";
+import { getDB } from "../lib/db";
+import { unsubscribe } from "../lib/newsletter";
+import { verifyUnsubscribe } from "../lib/unsubscribe";
+
+const url = new URL(Astro.request.url);
+const form =
+  Astro.request.method === "POST" ? await Astro.request.formData() : null;
+const email = String(form?.get("e") ?? url.searchParams.get("e") ?? "")
+  .trim()
+  .toLowerCase();
+const token = String(form?.get("t") ?? url.searchParams.get("t") ?? "");
+const secret =
+  typeof env?.SESSION_SECRET === "string" ? env.SESSION_SECRET : "";
+const valid =
+  email.length > 0 &&
+  email.length <= 254 &&
+  (await verifyUnsubscribe(secret, email, token));
+
+let state: "confirm" | "done" | "invalid" | "error" = valid
+  ? "confirm"
+  : "invalid";
+if (valid && Astro.request.method === "POST") {
+  try {
+    await unsubscribe(getDB(), email, Math.floor(Date.now() / 1000));
+    state = "done";
+  } catch (e) {
+    console.error("[newsletter] unsubscribe failed", e);
+    state = "error";
+  }
+}
+---
+
+<Layout title="取消訂閱電子報 — 喝三杯咖啡">
+  <div class="max-w-xl mx-auto px-6 py-section text-center">
+    {
+      state === "confirm" && (
+        <>
+          <h1 class="text-display-sm font-serif text-text-primary mb-4">
+            要取消訂閱嗎?
+          </h1>
+          <p class="text-text-secondary mb-8">
+            按下確認後,<strong>{email}</strong> 將不會再收到我們的電子報。
+          </p>
+          <form method="POST" action="/unsubscribe">
+            <input type="hidden" name="e" value={email} />
+            <input type="hidden" name="t" value={token} />
+            <button
+              type="submit"
+              class="px-8 py-3 bg-forest-700 text-bg-base rounded-md font-medium hover:bg-forest-900 transition-colors"
+            >
+              確認取消訂閱
+            </button>
+          </form>
+          <p class="mt-6 text-sm">
+            <a href="/" class="text-accent-700 underline">
+              先不要,回首頁
+            </a>
+          </p>
+        </>
+      )
+    }
+    {
+      state === "done" && (
+        <>
+          <div class="text-5xl mb-4" aria-hidden="true">
+            ✓
+          </div>
+          <h1 class="text-display-sm font-serif text-text-primary mb-4">
+            已取消訂閱
+          </h1>
+          <p class="text-text-secondary mb-8">
+            <strong>{email}</strong>{" "}
+            不會再收到我們的電子報。如果改變心意,隨時可以在網站頁尾重新訂閱。
+          </p>
+          <a href="/" class="text-accent-700 underline">
+            回首頁
+          </a>
+        </>
+      )
+    }
+    {
+      state === "invalid" && (
+        <>
+          <h1 class="text-display-sm font-serif text-text-primary mb-4">
+            連結無效或已過期
+          </h1>
+          <p class="text-text-secondary mb-8">
+            請直接回覆我們寄給你的信件,我們會立即為你取消訂閱。
+          </p>
+          <a href="/" class="text-accent-700 underline">
+            回首頁
+          </a>
+        </>
+      )
+    }
+    {
+      state === "error" && (
+        <>
+          <h1 class="text-display-sm font-serif text-text-primary mb-4">
+            暫時無法處理
+          </h1>
+          <p class="text-text-secondary mb-8">
+            系統暫時出了問題,請稍後再試一次,或直接回覆我們的信件。
+          </p>
+          <a href="/" class="text-accent-700 underline">
+            回首頁
+          </a>
+        </>
+      )
+    }
+  </div>
+</Layout>

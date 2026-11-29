@@ -6,10 +6,16 @@ import {
   sendEmailSafely,
   welcomeNewsletterEmail,
 } from "../../../lib/email";
-import { markWelcomeSent, subscribe } from "../../../lib/newsletter";
+import {
+  markWelcomeSent,
+  reactivate,
+  subscribe,
+} from "../../../lib/newsletter";
+import { buildUnsubscribeUrl } from "../../../lib/unsubscribe";
 import { createRateLimiter } from "../../../lib/rate-limit";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SITE_ORIGIN = "https://mycafe.de5.net";
 const ALLOWED_LOCALES = new Set(["zh-Hant"]);
 
 // 防濫用:這個表單會「對任意信箱寄信」,必須限流,否則可被拿來對陌生人狂寄信、
@@ -48,7 +54,7 @@ export const POST: APIRoute = async (ctx) => {
   await limiter.recordFailure(env?.RATE_LIMIT, ip);
 
   const db = getDB();
-  const id = genId("sub");
+  let id = genId("sub");
   let inserted = false;
   try {
     ({ inserted } = await subscribe(db, {
@@ -62,13 +68,31 @@ export const POST: APIRoute = async (ctx) => {
     return new Response("DB error", { status: 500 });
   }
 
+  // 曾經取消的人重新訂閱:恢復為 active,並視為新訂閱(重寄歡迎信)
+  if (!inserted) {
+    try {
+      const rid = await reactivate(db, email, Math.floor(Date.now() / 1000));
+      if (rid) {
+        id = rid;
+        inserted = true;
+      }
+    } catch (e) {
+      console.error("[newsletter] reactivate failed", e);
+    }
+  }
+
   // 只有「新訂閱」才即時寄歡迎信;寄成功才記錄 welcome_sent_at(失敗不影響訂閱)
   if (inserted) {
     const siteName =
       ctx.locals.siteSettings?.siteName?.[locale] ??
       ctx.locals.siteSettings?.siteName?.["zh-Hant"] ??
       "喝三杯咖啡";
-    const t = welcomeNewsletterEmail(email, locale, siteName);
+    const secret =
+      typeof env?.SESSION_SECRET === "string" ? env.SESSION_SECRET : "";
+    const unsubUrl = secret
+      ? await buildUnsubscribeUrl(SITE_ORIGIN, secret, email)
+      : undefined;
+    const t = welcomeNewsletterEmail(email, locale, siteName, unsubUrl);
     const r = await sendEmailSafely(
       emailEnvFromContext(),
       { to: email, subject: t.subject, html: t.html, text: t.text },
@@ -83,6 +107,14 @@ export const POST: APIRoute = async (ctx) => {
     }
   }
 
-  // 303 redirect 回首頁帶 subscribed=1 → Footer 顯示成功訊息
+  // 前端用 fetch 送出時(Accept: application/json)回 JSON,頁面不用跳轉
+  if ((ctx.request.headers.get("accept") ?? "").includes("application/json")) {
+    return new Response(JSON.stringify({ ok: true, already: !inserted }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  // 沒有 JS 時的退路:303 redirect 回首頁帶 subscribed=1
   return ctx.redirect("/?subscribed=1", 303);
 };

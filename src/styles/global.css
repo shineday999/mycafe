@@ -651,7 +651,7 @@ main li {
 
 /* === 首頁大標字體(繁中語系):霞鶩文楷 TC,要換字體只改下面這一行 === */
 :root {
-  --font-hero: "LXGW WenKai TC", "Noto Serif TC", "Songti TC", serif;
+  --font-hero: "Cactus Classical Serif", "Noto Serif TC", "Songti TC", serif;
 }
 :lang(zh) main [data-home-hero] .hero-text h1 {
   font-family: var(--font-hero);

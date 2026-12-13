@@ -318,7 +318,7 @@ Haze comes from fine particles passing the mesh. Stirring, skimming, and a slow 
 ## Choosing Beans
 
 The press''s heavy body suits medium-dark roasts and blends. For brighter acidity, pick a light-roast single origin and stretch the ratio to 1:16. Fresh, well-stored beans are the baseline — see [Storing Coffee Beans](/blog/storing-coffee-beans). Want a cleaner cup? The [V60 Basics](/blog/pour-over-v60-basics) are the next step.');
-INSERT OR REPLACE INTO post_translations (post_id, locale, title, excerpt, body_markdown) VALUES ('kb-french-press-guide', 'ms-MY', 'Panduan French Press di Rumah', 'French press hanya perlukan gilingan kasar, nisbah 1:15, dan rendaman 4 minit. Senden kerak, tekan perlahan, tuang keluar — itu seluruh tekniknya.', 'French press ialah penyeduh paling toleran: tiada filter kertas, tiada teknik tuang. Kuasai tiga perkara — gilingan, nisbah, dan masa — dan anda ada cawan berbadan tebal di rumah.
+INSERT OR REPLACE INTO post_translations (post_id, locale, title, excerpt, body_markdown) VALUES ('kb-french-press-guide', 'ms-MY', 'Panduan French Press di Dapur', 'French press hanya perlukan gilingan kasar, nisbah 1:15, dan rendaman 4 minit. Senden kerak, tekan perlahan, tuang keluar — itu seluruh tekniknya.', 'French press ialah penyeduh paling toleran: tiada filter kertas, tiada teknik tuang. Kuasai tiga perkara — gilingan, nisbah, dan masa — dan anda ada cawan berbadan tebal di rumah.
 
 ## Asas Asas
 

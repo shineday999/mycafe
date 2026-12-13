@@ -39,9 +39,25 @@ export function seoTitle(
   if (CJK_LOCALES.has(locale)) {
     cut = longest.slice(0, budget - 1) + "…";
   } else {
-    const head = longest.slice(0, budget);
-    const lastSpace = head.lastIndexOf(" ");
-    cut = (lastSpace > 2 ? head.slice(0, lastSpace) : head) + "…";
+    // 保留尾端關鍵字(最多兩個詞),讓不同商品的標題截斷後仍可分辨
+    const words = longest.split(" ");
+    const tailWords =
+      words.length >= 3 && words.slice(-2).join(" ").length <= 20
+        ? words.slice(-2).join(" ")
+        : words.length >= 2 && words[words.length - 1].length <= 12
+          ? words[words.length - 1]
+          : "";
+    const headBudget = budget - (tailWords ? tailWords.length + 2 : 0);
+    if (tailWords && headBudget >= 12) {
+      const head = longest.slice(0, headBudget);
+      const lastSpace = head.lastIndexOf(" ");
+      const kept = lastSpace > 2 ? head.slice(0, lastSpace) : head;
+      cut = `${kept}… ${tailWords}`;
+    } else {
+      const head = longest.slice(0, budget);
+      const lastSpace = head.lastIndexOf(" ");
+      cut = (lastSpace > 2 ? head.slice(0, lastSpace) : head) + "…";
+    }
   }
   clean[longestIdx] = cut;
   return clean.join(" — ");

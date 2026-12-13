@@ -33,6 +33,20 @@ describe("seoTitle", () => {
   it("忽略空值與空白字串", () => {
     expect(seoTitle([null, "", "  ", "Only"], "en")).toBe("Only");
   });
+
+  it("前綴相同的長標題截斷後仍可分辨", () => {
+    const a = seoTitle(
+      ["Specialty Coffee, Natural Ethiopia Guji Blend", "Three Cups Coffee"],
+      "en",
+    );
+    const b = seoTitle(
+      ["Specialty Coffee, Natural Ethiopia Guji, Washed", "Three Cups Coffee"],
+      "en",
+    );
+    expect(a).not.toBe(b);
+    expect(a.length).toBeLessThanOrEqual(60);
+    expect(b.length).toBeLessThanOrEqual(60);
+  });
 });
 
 describe("metaDescription", () => {

@@ -161,6 +161,7 @@ const postFaqs: { q: string; a: string }[] = (() => {
     [post.excerpt, bodyPlainText(post.body_markdown ?? "")],
     locale,
   )}
+  ogImage={post.cover_image_url ?? undefined}
 >
   <Fragment slot="head">
     <ArticleSchema
@@ -176,7 +177,6 @@ const postFaqs: { q: string; a: string }[] = (() => {
           ).toISOString()
         : undefined}
       path={localizedPath(locale, `/blog/${post.slug}`)}
-      ogImage={post.cover_image_url ?? undefined}
       locale={locale}
       siteName={t("common.site_name")}
     />

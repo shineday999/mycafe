@@ -20,6 +20,12 @@
 - [V60 手沖入門](/blog/pour-over-v60-basics): 粉水比、水溫與注水流程
 - [咖啡豆保存](/blog/storing-coffee-beans): 密封、避光、陰涼乾燥
 - [沖煮器具選購](/blog/choosing-brewing-equipment): 新手器具清單
+- [咖啡品種入門](/blog/kb-coffee-varieties-guide): 阿拉比卡、羅布斯塔與藝伎的風味差異
+- [萃取與金杯準則](/blog/kb-extraction-golden-cup): 萃取率 18–22% 與濃度 1.15–1.35% 怎麼一起看
+- [義式濃縮入門](/blog/kb-espresso-basics): 粉量、液重、時間與水溫的黃金參數
+- [法壓壺指南](/blog/kb-french-press-guide): 在家沖出乾淨好咖啡的步驟
+- [咖啡品嚐入門](/blog/kb-coffee-tasting-guide): 怎麼喝出層次與風味
+- [咖啡因與咖啡](/blog/kb-caffeine-and-coffee): 一天喝多少才剛好
 - [關於](/about)
 - [聯絡](/contact)
 

@@ -166,6 +166,7 @@ const postFaqs: { q: string; a: string }[] = (() => {
     <ArticleSchema
       headline={title}
       description={post.excerpt ?? undefined}
+      image={post.cover_image_url}
       datePublished={post.published_at
         ? new Date(post.published_at * 1000).toISOString()
         : undefined}
@@ -175,7 +176,7 @@ const postFaqs: { q: string; a: string }[] = (() => {
           ).toISOString()
         : undefined}
       path={localizedPath(locale, `/blog/${post.slug}`)}
-      image={post.cover_image_url}
+      ogImage={post.cover_image_url ?? undefined}
       locale={locale}
       siteName={t("common.site_name")}
     />

@@ -17,7 +17,7 @@ describe("seoTitle", () => {
     expect(title).toContain("…");
   });
 
-  it("西文標題過長時在單詞邊界截斷", () => {
+  it("西文標題過長時在單詞邊界截斷並捨棄站名", () => {
     const title = seoTitle(
       [
         "Colombia Cauca Finca El Paraiso Double Anaerobic Peach Lychee Light Roast",
@@ -26,8 +26,36 @@ describe("seoTitle", () => {
       "en",
     );
     expect(title.length).toBeLessThanOrEqual(60);
-    expect(title).toContain("Three Cups Coffee");
     expect(title).toContain("…");
+    expect(title).not.toContain("Three Cups Coffee");
+  });
+
+  it("西文主題放得下時保留完整主題,不加站名", () => {
+    const title = seoTitle(
+      ["Specialty Coffee, Natural Ethiopia Guji Hangadhi", "Three Cups Coffee"],
+      "en",
+    );
+    expect(title).toBe("Specialty Coffee, Natural Ethiopia Guji Hangadhi");
+  });
+
+  it("前綴相同的長標題截斷後仍可分辨", () => {
+    const a = seoTitle(
+      [
+        "Specialty Coffee, Natural Ethiopia Guji Hangadhi, Light-Medium Roast",
+        "Three Cups Coffee",
+      ],
+      "en",
+    );
+    const b = seoTitle(
+      [
+        "Specialty Coffee, Natural Ethiopia Guji Hambella Goro Bedessa G1, Light-Medium Roast",
+        "Three Cups Coffee",
+      ],
+      "en",
+    );
+    expect(a).not.toBe(b);
+    expect(a.length).toBeLessThanOrEqual(60);
+    expect(b.length).toBeLessThanOrEqual(60);
   });
 
   it("忽略空值與空白字串", () => {

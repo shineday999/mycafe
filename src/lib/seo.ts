@@ -16,6 +16,16 @@ function truncate(text: string, max: number): string {
   return text.length > max ? text.slice(0, max - 1) + "…" : text;
 }
 
+// 西文截斷:優先在逗號分句處切,保留可辨識的完整子句
+function truncateWestern(text: string, max: number): string {
+  const head = text.slice(0, max);
+  const comma = head.lastIndexOf(",");
+  if (comma >= 20) return head.slice(0, comma).trim();
+  const lastSpace = head.lastIndexOf(" ");
+  const kept = lastSpace > 2 ? head.slice(0, lastSpace) : head;
+  return kept.replace(/[\s,]+$/, "") + "…";
+}
+
 export function seoTitle(
   parts: Array<string | null | undefined>,
   locale: string,
@@ -27,6 +37,14 @@ export function seoTitle(
   const max = titleMax(locale);
   if (joined.length <= max) return joined;
 
+  if (!CJK_LOCALES.has(locale)) {
+    // 西文:主題段放得下就只用主題,捨棄站名 —— 否則兩頁前綴相同的商品名
+    // 會被截成完全一樣的標題
+    const subject = clean[0];
+    if (subject.length <= max) return subject;
+    return truncateWestern(subject, max);
+  }
+
   let longestIdx = 0;
   clean.forEach((p, i) => {
     if (p.length > clean[longestIdx].length) longestIdx = i;
@@ -35,31 +53,7 @@ export function seoTitle(
   const budget = max - (joined.length - longest.length);
   if (budget < 4) return truncate(joined, max);
 
-  let cut: string;
-  if (CJK_LOCALES.has(locale)) {
-    cut = longest.slice(0, budget - 1) + "…";
-  } else {
-    // 保留尾端關鍵字(最多兩個詞),讓不同商品的標題截斷後仍可分辨
-    const words = longest.split(" ");
-    const tailWords =
-      words.length >= 3 && words.slice(-2).join(" ").length <= 20
-        ? words.slice(-2).join(" ")
-        : words.length >= 2 && words[words.length - 1].length <= 12
-          ? words[words.length - 1]
-          : "";
-    const headBudget = budget - (tailWords ? tailWords.length + 2 : 0);
-    if (tailWords && headBudget >= 12) {
-      const head = longest.slice(0, headBudget);
-      const lastSpace = head.lastIndexOf(" ");
-      const kept = lastSpace > 2 ? head.slice(0, lastSpace) : head;
-      cut = `${kept}… ${tailWords}`;
-    } else {
-      const head = longest.slice(0, budget);
-      const lastSpace = head.lastIndexOf(" ");
-      cut = (lastSpace > 2 ? head.slice(0, lastSpace) : head) + "…";
-    }
-  }
-  clean[longestIdx] = cut;
+  clean[longestIdx] = longest.slice(0, budget - 1) + "…";
   return clean.join(" — ");
 }
 

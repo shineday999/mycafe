@@ -10,6 +10,7 @@ import { formatPrice } from "@lib/format";
 import BreadcrumbSchema from "@components/BreadcrumbSchema.astro";
 import FaqSchema from "@components/FaqSchema.astro";
 import RevealOnScroll from "@components/RevealOnScroll.astro";
+import { seoTitle, metaDescription } from "../../lib/seo";
 
 const locale = (Astro.locals.locale ?? defaultLocale) as Locale;
 const messages = (Astro.locals.messages ?? {}) as Record<string, unknown>;
@@ -181,13 +182,16 @@ const genericFaqs = (
   product.category === "beans" ? ["b1", "b2", "b3"] : ["g1", "g2", "g3"]
 ).map((k) => ({ q: t(`pfaq.${k}q`), a: t(`pfaq.${k}a`) }));
 const allFaqs = productFaqs.length > 0 ? productFaqs : genericFaqs;
-const pageTitle = `${tr.name} — ${t("common.site_name")}`;
-void locale;
+const pageTitle = seoTitle([tr.name, siteName], locale);
+const pageDescription = metaDescription(
+  [tr.short_description, tr.story, tr.description],
+  locale,
+);
 ---
 
 <Layout
   title={pageTitle}
-  description={tr.short_description ?? tr.description.slice(0, 160)}
+  description={pageDescription}
   ogImage={heroImage || undefined}
   ogType="product"
 >

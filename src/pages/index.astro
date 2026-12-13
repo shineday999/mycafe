@@ -3,12 +3,21 @@ import Layout from "@layouts/Layout.astro";
 import { env } from "cloudflare:workers";
 import HomeContent from "@components/HomeContent.astro";
 import { createT } from "../i18n/t";
+import { seoTitle, metaDescription } from "../lib/seo";
+import { defaultLocale, type Locale } from "../i18n/config";
 
 const messages = (Astro.locals.messages ?? {}) as Record<string, unknown>;
 const t = createT(messages);
+const locale = (Astro.locals.locale ?? defaultLocale) as Locale;
 
-const pageTitle = `${t("common.site_name")} — ${t("common.tagline")}`;
-const pageDescription = t("home.hero_p3") ?? "";
+const pageTitle = seoTitle(
+  [t("common.site_name"), t("common.tagline")],
+  locale,
+);
+const pageDescription = metaDescription(
+  [t("home.meta_description"), t("home.hero_p3")],
+  locale,
+);
 // Wave 62: SSR inject 動態 LCP preload (zh-Hant default)
 // try/catch 包 D1 query 防 SSR fail → 15 bytes partial HTML
 let lcpImageUrl: string | null = null;

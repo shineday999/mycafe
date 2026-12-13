@@ -7,11 +7,11 @@ import BreadcrumbSchema from "@components/BreadcrumbSchema.astro";
 import FaqSchema from "@components/FaqSchema.astro";
 import { createT } from "../i18n/t";
 import { defaultLocale, type Locale } from "../i18n/config";
+import { seoTitle, metaDescription } from "../lib/seo";
 
 const locale = (Astro.locals.locale ?? defaultLocale) as Locale;
 const messages = (Astro.locals.messages ?? {}) as Record<string, unknown>;
 const t = createT(messages);
-void locale;
 
 // 表單送出成功後會轉址到 /contact?ok=1,在這裡顯示確認訊息
 const sent = Astro.url.searchParams.get("ok") === "1";
@@ -30,8 +30,11 @@ const faqs = [
 ---
 
 <Layout
-  title={`${t("contact.title")} — ${t("common.site_name")}`}
-  description={t("contact.reply_promise")}
+  title={seoTitle([t("contact.title"), t("common.site_name")], locale)}
+  description={metaDescription(
+    [t("contact.subtitle"), t("contact.reply_promise")],
+    locale,
+  )}
 >
   <Fragment slot="head">
     <BreadcrumbSchema items={breadcrumbItems} />

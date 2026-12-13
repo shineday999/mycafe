@@ -5,6 +5,7 @@ import ContinueReading from "@components/ContinueReading.astro";
 import BreadcrumbSchema from "@components/BreadcrumbSchema.astro";
 import { createT } from "../i18n/t";
 import { localizedPath, defaultLocale, type Locale } from "../i18n/config";
+import { seoTitle, metaDescription } from "../lib/seo";
 
 const locale = (Astro.locals.locale ?? defaultLocale) as Locale;
 const messages = (Astro.locals.messages ?? {}) as Record<string, unknown>;
@@ -17,8 +18,8 @@ const breadcrumbItems = [
 ---
 
 <Layout
-  title={`${t("brewing.title")} — ${t("common.site_name")}`}
-  description={t("brewing.p1")}
+  title={seoTitle([t("brewing.meta_title"), t("common.site_name")], locale)}
+  description={metaDescription([t("brewing.p1")], locale)}
 >
   <Fragment slot="head">
     <BreadcrumbSchema items={breadcrumbItems} />

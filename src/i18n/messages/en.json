@@ -23,6 +23,7 @@
   "common": {
     "site_name": "Three Cups Coffee",
     "tagline": "Specialty Coffee Beans & Brewing Equipment",
+    "seo_tagline": "Specialty Coffee & Brewing Gear",
     "loading": "Loading…",
     "error": "An error occurred",
     "retry": "Retry",

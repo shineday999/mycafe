@@ -23,6 +23,7 @@
   "common": {
     "site_name": "喝三杯咖啡",
     "tagline": "精品咖啡豆與沖煮器具",
+    "seo_tagline": "精品咖啡豆與沖煮器具",
     "loading": "載入中…",
     "error": "發生錯誤",
     "retry": "重試",

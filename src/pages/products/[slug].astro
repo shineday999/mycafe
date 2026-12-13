@@ -182,7 +182,12 @@ const genericFaqs = (
   product.category === "beans" ? ["b1", "b2", "b3"] : ["g1", "g2", "g3"]
 ).map((k) => ({ q: t(`pfaq.${k}q`), a: t(`pfaq.${k}a`) }));
 const allFaqs = productFaqs.length > 0 ? productFaqs : genericFaqs;
-const pageTitle = seoTitle([tr.name, siteName], locale);
+// 商品名過長時只留商品名:站名會把前綴相同的兩個商品名截成同一個標題
+const nameTooLong = tr.name.length > (locale === "zh-Hant" ? 40 : 60);
+const pageTitle = seoTitle(
+  nameTooLong ? [tr.name] : [tr.name, siteName],
+  locale,
+);
 const pageDescription = metaDescription(
   [tr.short_description, tr.story, tr.description],
   locale,

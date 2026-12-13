@@ -23,6 +23,7 @@
   "common": {
     "site_name": "Three Cups Coffee",
     "tagline": "Biji kopi premium dan peralatan penyeduhan",
+    "seo_tagline": "Biji kopi premium & peralatan seduh",
     "loading": "Sedang memuatkan…",
     "error": "Ralat berlaku",
     "retry": "Cuba lagi",

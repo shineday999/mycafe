@@ -23,6 +23,7 @@
   "common": {
     "site_name": "Three Cups Coffee",
     "tagline": "Biji kopi premium dan peralatan seduh",
+    "seo_tagline": "Biji kopi premium & alat penyeduh",
     "loading": "Memuat…",
     "error": "Terjadi kesalahan",
     "retry": "Coba lagi",
@@ -58,7 +59,7 @@
     "more": "Lainnya"
   },
   "home": {
-    "hero_kicker": "Biji kopi spesialti · Peralatan seduh",
+    "hero_kicker": "Biji kopi spesial · Peralatan seduh",
     "hero_title": "Kopi enak dimulai dari memilih biji yang tepat",
     "hero_subtitle": "Biji kopi pilihan dari berbagai daerah asal dan peralatan seduh, dilengkapi deskripsi rasa yang jelas, sehingga pemula pun bisa memilih dengan mudah.",
     "hero_p1": "Dari daerah asal hingga ke cangkir, setiap langkah dijelaskan dengan jelas.",
@@ -70,7 +71,7 @@
     "story_p2": "Kopi bukan hanya untuk melek, tetapi juga jeda kecil di sepanjang hari. Baik Anda baru mulai seduh manual atau sudah memiliki preferensi sendiri, Anda bisa menemukan biji dan peralatan yang cocok di sini.",
     "story_note": "Pelajari lebih lanjut tentang cerita brand kami",
     "footer_rights": "© 2026 {siteName}. Hak cipta dilindungi.",
-    "footer_tagline": "Biji kopi spesialti dan peralatan seduh",
+    "footer_tagline": "Biji kopi spesial dan peralatan seduh",
     "hero_cta_shop": "Jelajahi Produk",
     "hero_cta_quiz": "Bantu Saya Memilih Kopi",
     "categories_kicker": "Kategori Produk",
@@ -97,7 +98,7 @@
     "cta_brewing_btn": "Mulai Kuis",
     "cta_meta": "5 pertanyaan · ± 1 menit",
     "cta_pick_prefix": "Bantu Saya Memilih",
-    "meta_description": "Biji kopi spesialti dari Ethiopia, Colombia dan Alishan, dengan catatan rasa yang jelas dan peralatan seduh — pemula bisa memilih dengan percaya diri."
+    "meta_description": "Biji kopi spesial dari Ethiopia, Colombia dan Alishan, dengan catatan rasa yang jelas dan peralatan seduh — pemula bisa memilih dengan percaya diri."
   },
   "quiz": {
     "intro": "Jawab beberapa pertanyaan sederhana, dan kami akan merekomendasikan produk yang cocok untukmu.",
@@ -283,7 +284,7 @@
     "cta": "Pelajari Cerita Brand"
   },
   "footer": {
-    "tagline": "Biji kopi spesialti dan peralatan seduh",
+    "tagline": "Biji kopi spesial dan peralatan seduh",
     "section_shop": "Produk",
     "section_brand": "Tentang Kami",
     "section_follow": "Ikuti Kami",
@@ -785,7 +786,7 @@
   "about": {
     "kicker": "Tentang Brand Kami",
     "title": "Three Cups Coffee",
-    "subtitle": "Biji kopi spesialti dan peralatan seduh",
+    "subtitle": "Biji kopi spesial dan peralatan seduh",
     "p1": "Three Cups Coffee berfokus pada kopi spesialti: memilih biji dari berbagai asal, menyajikan informasi rasa yang jelas, dan menyediakan peralatan seduh yang tepat.",
     "p2": "Setiap kemasan biji mencantumkan asal dan metode pengolahan, serta menggambarkan rasa dengan bahasa sehari-hari. Jadi, Anda bisa memilih dengan tenang tanpa perlu memahami banyak istilah teknis.",
     "p3": "Kami percaya kopi yang baik lahir dari detail: pemilihan biji, roasting, penggilingan, dan penyeduhan. Setiap tahap memengaruhi cangkir terakhir yang Anda nikmati.",

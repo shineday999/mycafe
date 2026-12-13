@@ -11,7 +11,7 @@ const t = createT(messages);
 const locale = (Astro.locals.locale ?? defaultLocale) as Locale;
 
 const pageTitle = seoTitle(
-  [t("common.site_name"), t("common.tagline")],
+  [t("common.site_name"), t("common.seo_tagline")],
   locale,
 );
 const pageDescription = metaDescription(

@@ -96,7 +96,8 @@
     "cta_beans_btn": "Start Quiz",
     "cta_brewing_btn": "Start Quiz",
     "cta_meta": "5 questions · ~1 minute",
-    "cta_pick_prefix": "Find my"
+    "cta_pick_prefix": "Find my",
+    "meta_description": "Specialty coffee beans from Ethiopia, Colombia and Alishan, with clear flavor notes and brewing gear — beginners can choose with confidence."
   },
   "quiz": {
     "intro": "Answer a few simple questions, and we’ll recommend products that suit you.",
@@ -192,7 +193,8 @@
         "group": "Three or more"
       }
     },
-    "next": "Next"
+    "next": "Next",
+    "title": "Coffee & Brewing Gear Quiz"
   },
   "cart": {
     "title": "Cart",
@@ -326,7 +328,8 @@
     "p1": "Pour-over gear is simple: a dripper, filters, a gooseneck kettle, a grinder, and a digital scale. With these essentials, you can brew excellent coffee at home.",
     "p2": "The dripper controls water flow, the kettle ensures stable pouring, and the grinder guarantees uniform grounds. Starting with a V60 is the simplest choice.",
     "p3": "Drippers, kettles, grinders, scales—different forms, same goal: to ensure every cup is consistently reproducible.",
-    "cta": "View All Equipment"
+    "cta": "View All Equipment",
+    "meta_title": "Brewing Gear Guide"
   },
   "roasting": {
     "kicker": "Roast",
@@ -364,7 +367,20 @@
     "no_faq_yet": "No questions yet.",
     "updated": "Updated",
     "summary": "Key Takeaways",
-    "back": "Back to Coffee Knowledge"
+    "back": "Back to Coffee Knowledge",
+    "filter_label": "Browse by category",
+    "categories": {
+      "all": "All",
+      "origins": "Origins & Varieties",
+      "processing": "Processing",
+      "roasting": "Roasting",
+      "grinding": "Grinding",
+      "brewing": "Brewing",
+      "storage": "Storage",
+      "equipment": "Equipment",
+      "tasting": "Tasting & Health"
+    },
+    "read_minutes": "{m} min read"
   },
   "admin": {
     "nav": {

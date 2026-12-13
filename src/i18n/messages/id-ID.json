@@ -96,7 +96,8 @@
     "cta_beans_btn": "Mulai Kuis",
     "cta_brewing_btn": "Mulai Kuis",
     "cta_meta": "5 pertanyaan · ± 1 menit",
-    "cta_pick_prefix": "Bantu Saya Memilih"
+    "cta_pick_prefix": "Bantu Saya Memilih",
+    "meta_description": "Biji kopi spesialti dari Ethiopia, Colombia dan Alishan, dengan catatan rasa yang jelas dan peralatan seduh — pemula bisa memilih dengan percaya diri."
   },
   "quiz": {
     "intro": "Jawab beberapa pertanyaan sederhana, dan kami akan merekomendasikan produk yang cocok untukmu.",
@@ -192,7 +193,8 @@
         "group": "Tiga orang atau lebih"
       }
     },
-    "next": "Langkah Berikutnya"
+    "next": "Langkah Berikutnya",
+    "title": "Kuis Kopi & Peralatan Seduh"
   },
   "cart": {
     "title": "Keranjang Belanja",
@@ -229,7 +231,7 @@
     "step_confirm": "Konfirmasi Pra-Pemesanan"
   },
   "contact": {
-    "title": "Hubungi Kami",
+    "title": "Kontak Kami",
     "name": "Nama",
     "email": "Email",
     "phone": "Telepon",
@@ -326,7 +328,8 @@
     "p1": "Peralatan untuk seduh manual tidak rumit: dripper, kertas saring, kettle seduh manual, penggiling kopi, dan timbangan digital. Dengan melengkapi semuanya, Anda bisa menyeduh kopi yang enak di rumah.",
     "p2": "Dripper menentukan kecepatan aliran air, kettle seduh manual menentukan kestabilan penyiraman, dan penggiling kopi menentukan keseragaman gilingan. Memulai dengan V60 adalah pilihan yang paling sederhana.",
     "p3": "Dripper, kettle seduh manual, penggiling kopi, timbangan digital—beragam bentuk, tujuan yang sama: memastikan setiap cangkir bisa direproduksi dengan stabil.",
-    "cta": "Lihat Semua Peralatan"
+    "cta": "Lihat Semua Peralatan",
+    "meta_title": "Panduan Peralatan Seduh"
   },
   "roasting": {
     "kicker": "Roasting",
@@ -355,7 +358,7 @@
     "gear_desc": "Untuk memulai seduh manual (pour-over), Anda hanya perlu dripper, kettle, penggiling kopi, dan timbangan digital. Kami memilih peralatan yang stabil, mudah dibersihkan, dan ramah pemula."
   },
   "blog": {
-    "title": "Pengetahuan Kopi",
+    "title": "Wawasan Kopi",
     "intro": "Artikel praktis tentang asal, proses, sangrai, gilingan, dan seduh.",
     "empty": "Artikel sedang disiapkan, nantikan.",
     "read_more": "Baca selengkapnya",
@@ -364,7 +367,20 @@
     "no_faq_yet": "Belum ada pertanyaan umum.",
     "updated": "Tanggal diperbarui",
     "summary": "Ringkasan poin penting",
-    "back": "Kembali ke Pengetahuan Kopi"
+    "back": "Kembali ke Wawasan Kopi",
+    "filter_label": "Telusuri per kategori",
+    "categories": {
+      "all": "Semua",
+      "origins": "Asal & Varietas",
+      "processing": "Pengolahan",
+      "roasting": "Sangrai",
+      "grinding": "Gilingan",
+      "brewing": "Seduh",
+      "storage": "Penyimpanan",
+      "equipment": "Peralatan",
+      "tasting": "Perasa & Kesehatan"
+    },
+    "read_minutes": "{m} menit baca"
   },
   "admin": {
     "nav": {
@@ -767,7 +783,7 @@
     "brewing_next_3_desc": "Temukan peralatan seduh yang tepat"
   },
   "about": {
-    "kicker": "Tentang Kami",
+    "kicker": "Tentang Brand Kami",
     "title": "Three Cups Coffee",
     "subtitle": "Biji kopi spesialti dan peralatan seduh",
     "p1": "Three Cups Coffee berfokus pada kopi spesialti: memilih biji dari berbagai asal, menyajikan informasi rasa yang jelas, dan menyediakan peralatan seduh yang tepat.",

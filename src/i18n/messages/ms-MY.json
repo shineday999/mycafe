@@ -96,7 +96,8 @@
     "cta_beans_btn": "Mula Kuiz",
     "cta_brewing_btn": "Mula Kuiz",
     "cta_meta": "5 soalan · Kira-kira 1 minit",
-    "cta_pick_prefix": "Bantu Saya Pilih"
+    "cta_pick_prefix": "Bantu Saya Pilih",
+    "meta_description": "Biji kopi premium dari Ethiopia, Colombia dan Alishan, dengan nota rasa yang jelas dan peralatan penyeduhan — pemula boleh memilih dengan yakin."
   },
   "quiz": {
     "intro": "Jawab beberapa soalan mudah, dan kami akan cadangkan produk yang sesuai untuk anda.",
@@ -192,7 +193,8 @@
         "group": "Tiga orang ke atas"
       }
     },
-    "next": "Langkah Seterusnya"
+    "next": "Langkah Seterusnya",
+    "title": "Kuiz Kopi & Peralatan Menyeduh"
   },
   "cart": {
     "title": "Troli Belanja",
@@ -326,7 +328,8 @@
     "p1": "Peralatan untuk kopi seduh tangan tidak rumit: corong, kertas penapis, teko seduh tangan, pengisar biji kopi, dan penimbang digital. Dengan kelengkapan ini, anda boleh menyeduh kopi yang enak di rumah.",
     "p2": "Corong menentukan kelajuan aliran air, teko seduh tangan menentukan kestabilan penyiraman, dan pengisar menentukan keseragaman tumbukan. Memulakan dengan V60 adalah pilihan yang paling mudah.",
     "p3": "Corong, teko seduh tangan, pengisar, dan penimbang digital—berbeza bentuk, tetapi tujuan yang sama: memastikan setiap cawan boleh diulang dengan konsisten.",
-    "cta": "Lihat Semua Peralatan"
+    "cta": "Lihat Semua Peralatan",
+    "meta_title": "Panduan Peralatan Menyeduh"
   },
   "roasting": {
     "kicker": "Panggang",
@@ -364,7 +367,20 @@
     "no_faq_yet": "Belum ada soalan lazim.",
     "updated": "Tarikh kemas kini",
     "summary": "Ringkasan",
-    "back": "Kembali ke Pengetahuan Kopi"
+    "back": "Kembali ke Pengetahuan Kopi",
+    "filter_label": "Semak mengikut kategori",
+    "categories": {
+      "all": "Semua",
+      "origins": "Asal & Varieti",
+      "processing": "Pemprosesan",
+      "roasting": "Sangrai",
+      "grinding": "Tumbukan",
+      "brewing": "Penyeduhan",
+      "storage": "Penyimpanan",
+      "equipment": "Peralatan",
+      "tasting": "Perasa & Kesihatan"
+    },
+    "read_minutes": "{m} min bacaan"
   },
   "admin": {
     "nav": {

@@ -6,10 +6,17 @@ import ArticleSchema from "@components/ArticleSchema.astro";
 import BreadcrumbSchema from "@components/BreadcrumbSchema.astro";
 import { createT } from "../../i18n/t";
 import { defaultLocale, localizedPath, type Locale } from "../../i18n/config";
+import { seoTitle, metaDescription } from "../../lib/seo";
 
 const locale = (Astro.locals.locale ?? defaultLocale) as Locale;
 const messages = (Astro.locals.messages ?? {}) as Record<string, unknown>;
 const t = createT(messages);
+
+const categoryLabels = ((messages.blog as Record<string, unknown> | undefined)
+  ?.categories ?? {}) as Record<string, string>;
+function categoryLabel(cat: string | null): string {
+  return cat ? (categoryLabels[cat] ?? cat) : "";
+}
 
 const slug = Astro.params.slug ?? "";
 
@@ -41,18 +48,58 @@ if (!post) {
   return Astro.rewrite("/404");
 }
 
-// 簡易 markdown 渲染(粗體 + 段落)
+// 簡易 markdown 渲染：粗體、斜體、連結、h1/h2、段落與「- 」清單
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function inlineFormat(raw: string): string {
+  let out = escapeHtml(raw);
+  out = out.replace(
+    /\[([^\]]+)\]\(([^)\s]+)\)/g,
+    (_m: string, label: string, url: string) => {
+      const clean = url.replace(/&quot;/g, "%22");
+      const isExternal = /^https?:\/\//i.test(clean);
+      if (!isExternal && !clean.startsWith("/")) return label;
+      let href: string;
+      let extra = "";
+      if (isExternal) {
+        href = clean;
+        extra = ' target="_blank" rel="noopener"';
+      } else {
+        const [path, query] = clean.split("?");
+        href = localizedPath(locale, path) + (query ? `?${query}` : "");
+      }
+      return `<a href="${href}"${extra} class="text-accent-700 underline decoration-accent-300 underline-offset-2 hover:text-forest-700 transition-colors">${label}</a>`;
+    },
+  );
+  out = out
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>");
+  return out;
+}
+
 function renderMarkdown(md: string): string {
   return md
     .split(/\n\n+/)
     .map((para) => {
-      const escaped = para
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-      const formatted = escaped
-        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-        .replace(/\*(.+?)\*/g, "<em>$1</em>")
+      const lines = para.split("\n");
+      if (lines.length > 0 && lines.every((l) => /^\s*[-*]\s+/.test(l))) {
+        const items = lines
+          .map(
+            (l) =>
+              `<li class="leading-relaxed">${inlineFormat(l.replace(/^\s*[-*]\s+/, ""))}</li>`,
+          )
+          .join("");
+        return `<ul class="list-disc pl-6 mb-4 space-y-2">${items}</ul>`;
+      }
+      const formatted = lines
+        .map(inlineFormat)
+        .join("<br>")
         .replace(
           /^##\s+(.+)$/gm,
           '<h2 class="font-serif text-2xl mt-8 mb-3">$1</h2>',
@@ -60,8 +107,7 @@ function renderMarkdown(md: string): string {
         .replace(
           /^#\s+(.+)$/gm,
           '<h1 class="font-serif text-display-sm mt-8 mb-4">$1</h1>',
-        )
-        .replace(/\n/g, "<br>");
+        );
       return formatted.startsWith("<h")
         ? formatted
         : `<p class="mb-4 leading-relaxed">${formatted}</p>`;
@@ -69,8 +115,22 @@ function renderMarkdown(md: string): string {
     .join("");
 }
 
+function bodyPlainText(md: string): string {
+  return md
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[#*_]/g, " ")
+    .replace(/^\s*[-*]\s+/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 const title = post.title ?? post.slug;
-void locale;
+
+const bodyText = bodyPlainText(post.body_markdown ?? "");
+const readMinutes =
+  locale === "zh-Hant"
+    ? Math.max(1, Math.round(bodyText.replace(/\s/g, "").length / 400))
+    : Math.max(1, Math.round(bodyText.split(/\s+/).length / 200));
 
 // Wave 37.1: parse per-locale FAQ from posts.faq JSON column
 const postFaqs: { q: string; a: string }[] = (() => {
@@ -96,8 +156,11 @@ const postFaqs: { q: string; a: string }[] = (() => {
 ---
 
 <Layout
-  title={`${title} — ${t("common.site_name")}`}
-  description={post.excerpt ?? ""}
+  title={seoTitle([title, t("common.site_name")], locale)}
+  description={metaDescription(
+    [post.excerpt, bodyPlainText(post.body_markdown ?? "")],
+    locale,
+  )}
 >
   <Fragment slot="head">
     <ArticleSchema
@@ -134,9 +197,12 @@ const postFaqs: { q: string; a: string }[] = (() => {
 
     {
       post.category && (
-        <div class="text-xs uppercase tracking-[0.3em] text-accent-700 mb-3 font-sans">
-          {post.category}
-        </div>
+        <a
+          href={`${localizedPath(locale, "/blog")}?cat=${post.category}`}
+          class="inline-block text-xs uppercase tracking-[0.3em] text-accent-700 mb-3 font-sans hover:text-forest-700 transition-colors"
+        >
+          {categoryLabel(post.category)}
+        </a>
       )
     }
     <h1
@@ -146,11 +212,16 @@ const postFaqs: { q: string; a: string }[] = (() => {
     </h1>
     {
       (post.updated_at ?? post.published_at) && (
-        <div class="text-sm text-text-muted mb-6">
-          {t("blog.updated")}:{" "}
-          {new Date((post.updated_at ?? post.published_at ?? 0) * 1000)
-            .toISOString()
-            .slice(0, 10)}
+        <div class="text-sm text-text-muted mb-6 flex items-center gap-3">
+          <span>
+            {t("blog.updated")}:{" "}
+            {new Date((post.updated_at ?? post.published_at ?? 0) * 1000)
+              .toISOString()
+              .slice(0, 10)}
+          </span>
+          <span class="inline-flex items-center gap-1 rounded-full border border-text-muted/30 px-2.5 py-0.5 text-xs">
+            {t("blog.read_minutes", { m: readMinutes })}
+          </span>
         </div>
       )
     }

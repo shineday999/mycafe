@@ -3,11 +3,16 @@ import Layout from "@layouts/Layout.astro";
 import { env } from "cloudflare:workers";
 import { createT } from "../../i18n/t";
 import { defaultLocale, localizedPath, type Locale } from "../../i18n/config";
+import { seoTitle, metaDescription } from "../../lib/seo";
 
 const locale = (Astro.locals.locale ?? defaultLocale) as Locale;
 const messages = (Astro.locals.messages ?? {}) as Record<string, unknown>;
 const t = createT(messages);
-void locale;
+
+const categoryLabels = ((messages.blog as Record<string, unknown> | undefined)
+  ?.categories ?? {}) as Record<string, string>;
+const categoryLabel = (cat: string | null): string =>
+  cat ? (categoryLabels[cat] ?? cat) : "";
 
 interface BlogPost {
   id: string;
@@ -31,14 +36,64 @@ const posts = env?.DB
       .bind(locale)
       .all<BlogPost>()
   : { results: [] as BlogPost[] };
+
+const categories = env?.DB
+  ? await env.DB.prepare(
+      `SELECT DISTINCT category FROM posts
+        WHERE status = 'published' AND category IS NOT NULL AND category != ''
+        ORDER BY category`,
+    ).all<{ category: string }>()
+  : { results: [] as { category: string }[] };
+
+const requested = Astro.url.searchParams.get("cat") ?? "all";
+const activeCategory = categories.results.some((c) => c.category === requested)
+  ? requested
+  : "all";
 ---
 
 <Layout
-  title={`${t("blog.title")} — ${t("common.site_name")}`}
-  description={t("blog.intro")}
+  title={seoTitle([t("blog.title"), t("common.site_name")], locale)}
+  description={metaDescription([t("blog.intro")], locale)}
 >
+  <style is:inline>
+    @keyframes card-in {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .blog-card {
+      animation: card-in 0.45s ease-out both;
+      animation-delay: calc(var(--i, 0) * 60ms);
+    }
+    .blog-card.is-hidden {
+      display: none;
+    }
+    .blog-card.replay {
+      animation: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .blog-card {
+        animation: none;
+      }
+    }
+    .filter-chip {
+      transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+    }
+    .filter-chip:hover {
+      transform: translateY(-1px);
+    }
+  </style>
   <div class="max-w-4xl mx-auto px-6 py-section">
-    <header class="mb-12 text-center">
+    <header class="mb-10 text-center">
       <p
         class="text-sm uppercase tracking-[0.3em] text-accent-700 font-sans mb-3"
       >
@@ -53,14 +108,59 @@ const posts = env?.DB
     </header>
 
     {
+      categories.results.length > 1 && (
+        <div
+          class="flex flex-wrap justify-center gap-2 mb-12"
+          role="group"
+          aria-label={t("blog.filter_label")}
+        >
+          <button
+            type="button"
+            data-filter="all"
+            class:list={[
+              "filter-chip rounded-full border px-4 py-1.5 text-sm font-sans",
+              activeCategory === "all"
+                ? "bg-forest-700 text-cream-50 border-forest-700"
+                : "bg-bg-card text-text-secondary border-text-muted/30 hover:border-accent-500",
+            ]}
+            aria-pressed={activeCategory === "all"}
+          >
+            {categoryLabels.all ?? "All"}
+          </button>
+          {categories.results.map((c) => (
+            <button
+              type="button"
+              data-filter={c.category}
+              class:list={[
+                "filter-chip rounded-full border px-4 py-1.5 text-sm font-sans",
+                activeCategory === c.category
+                  ? "bg-forest-700 text-cream-50 border-forest-700"
+                  : "bg-bg-card text-text-secondary border-text-muted/30 hover:border-accent-500",
+              ]}
+              aria-pressed={activeCategory === c.category}
+            >
+              {categoryLabel(c.category)}
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    {
       posts.results.length === 0 ? (
         <p class="text-center text-text-muted py-12">{t("blog.empty")}</p>
       ) : (
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {posts.results.map((p) => (
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 gap-6"
+          id="blog-grid"
+          data-active={activeCategory}
+        >
+          {posts.results.map((p, i) => (
             <a
               href={localizedPath(locale, `/blog/${p.slug}`)}
-              class="block bg-bg-card border border-text-muted/20 rounded-card overflow-hidden hover:border-accent-500 transition-colors"
+              class="blog-card block bg-bg-card border border-text-muted/20 rounded-card overflow-hidden hover:border-accent-500 hover:-translate-y-1 hover:shadow-lg transition-[border-color,transform,box-shadow] duration-300"
+              data-category={p.category ?? ""}
+              style={`--i:${Math.min(i, 12)}`}
             >
               <div class="aspect-video bg-forest-100 flex items-center justify-center">
                 {p.cover_image_url ? (
@@ -85,7 +185,7 @@ const posts = env?.DB
               <div class="p-5">
                 {p.category && (
                   <div class="text-xs uppercase tracking-wider text-accent-700 mb-2">
-                    {p.category}
+                    {categoryLabel(p.category)}
                   </div>
                 )}
                 <h2 class="font-serif text-xl mb-2 text-text-primary">
@@ -108,4 +208,56 @@ const posts = env?.DB
       )
     }
   </div>
+
+  <script is:inline>
+    (() => {
+      const grid = document.getElementById("blog-grid");
+      if (!grid) return;
+      const chips = Array.from(document.querySelectorAll(".filter-chip"));
+      const cards = Array.from(grid.querySelectorAll(".blog-card"));
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      const apply = (cat, pushUrl) => {
+        let visible = 0;
+        cards.forEach((card) => {
+          const match = cat === "all" || card.dataset.category === cat;
+          card.classList.toggle("is-hidden", !match);
+          if (match) {
+            visible += 1;
+            if (!reduceMotion) {
+              card.classList.add("replay");
+              void card.offsetWidth;
+              card.classList.remove("replay");
+              card.style.animation = "";
+              card.style.animationDelay = `${Math.min(visible - 1, 12) * 60}ms`;
+            }
+          }
+        });
+        chips.forEach((chip) => {
+          const on = chip.dataset.filter === cat;
+          chip.setAttribute("aria-pressed", String(on));
+          chip.classList.toggle("bg-forest-700", on);
+          chip.classList.toggle("text-cream-50", on);
+          chip.classList.toggle("border-forest-700", on);
+          chip.classList.toggle("bg-bg-card", !on);
+          chip.classList.toggle("text-text-secondary", !on);
+          chip.classList.toggle("border-text-muted/30", !on);
+        });
+        if (pushUrl) {
+          const url = new URL(window.location.href);
+          if (cat === "all") url.searchParams.delete("cat");
+          else url.searchParams.set("cat", cat);
+          window.history.replaceState(null, "", url.toString());
+        }
+      };
+
+      chips.forEach((chip) =>
+        chip.addEventListener("click", () => apply(chip.dataset.filter, true)),
+      );
+
+      if (grid.dataset.active !== "all") apply(grid.dataset.active, false);
+    })();
+  </script>
 </Layout>

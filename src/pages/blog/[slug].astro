@@ -153,6 +153,37 @@ const postFaqs: { q: string; a: string }[] = (() => {
     return [];
   }
 })();
+
+// 知識型文章是目前唯一被收錄的區塊，用分類對應把連結權重導向同類商品頁
+const POST_CATEGORY_TO_PRODUCT: Record<string, string> = {
+  origins: "beans",
+  processing: "beans",
+  roasting: "beans",
+  storage: "beans",
+  tasting: "beans",
+  grinding: "brewing",
+  equipment: "brewing",
+  brewing: "brewing",
+};
+
+interface RelatedProduct {
+  slug: string;
+  name: string | null;
+}
+
+const relatedProducts = env?.DB
+  ? await env.DB.prepare(
+      `SELECT p.slug, pt.name
+         FROM products p
+         LEFT JOIN product_translations pt
+           ON pt.product_id = p.id AND pt.locale = ?
+        WHERE p.status = 'active' AND p.category = ?
+        ORDER BY p.updated_at DESC
+        LIMIT 3`,
+    )
+      .bind(locale, POST_CATEGORY_TO_PRODUCT[post.category ?? ""] ?? "beans")
+      .all<RelatedProduct>()
+  : { results: [] as RelatedProduct[] };
 ---
 
 <Layout
@@ -252,6 +283,33 @@ const postFaqs: { q: string; a: string }[] = (() => {
       class="prose prose-lg max-w-none text-text-primary font-sans"
       set:html={renderMarkdown(post.body_markdown ?? "")}
     />
+
+    {
+      relatedProducts.results.length > 0 && (
+        <section class="mt-16 pt-8 border-t border-text-muted/20">
+          <p class="text-[10px] uppercase tracking-[0.4em] text-forest-600 font-sans mb-3">
+            {t("blog.related_kicker")}
+          </p>
+          <h2 class="text-display-sm font-serif text-text-primary mb-6 leading-tight">
+            {t("blog.related_heading")}
+          </h2>
+          <ul class="space-y-3">
+            {relatedProducts.results.map((p) => (
+              <li class="border border-text-muted/20 rounded-card p-4">
+                <a
+                  href={localizedPath(locale, `/products/${p.slug}`)}
+                  class="block group"
+                >
+                  <span class="block font-serif text-lg text-text-primary group-hover:text-accent-700 transition-colors">
+                    {p.name ?? p.slug}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
 
     {
       postFaqs.length > 0 && (

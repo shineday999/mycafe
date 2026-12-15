@@ -54,7 +54,7 @@ const [siteImgRes, siteCatRes, featuredRes, bannerRes] = await Promise.all([
          LEFT JOIN product_prices pp ON pp.variant_id = pv.id AND pp.currency = 'TWD'
          WHERE p.status = 'active'
          GROUP BY p.id
-         ORDER BY p.created_at DESC LIMIT 3`,
+         ORDER BY p.created_at DESC LIMIT 7`,
         )
         .bind(locale)
         .all<FeaturedProduct>()
@@ -733,75 +733,23 @@ const slides = bannerRows.results.map((b) => ({
         </p>
       ) : (
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          {featured.results[0] && (
-            <RevealOnScroll class="h-full">
+          {featured.results.map((p, i) => (
+            <RevealOnScroll delay={i * 100} class="h-full">
               <ProductCard
-                slug={featured.results[0].slug}
-                name={featured.results[0].name ?? featured.results[0].slug}
-                shortDescription={
-                  featured.results[0].short_description ?? undefined
-                }
-                category={featured.results[0].category}
-                imageUrl={firstImage(featured.results[0].image_urls)}
+                slug={p.slug}
+                name={p.name ?? p.slug}
+                shortDescription={p.short_description ?? undefined}
+                category={p.category}
+                imageUrl={firstImage(p.image_urls)}
                 priceFrom={
-                  featured.results[0].min_price
-                    ? formatPrice(
-                        featured.results[0].min_price ?? 0,
-                        featured.results[0].min_currency ?? "TWD",
-                        locale,
-                      )
+                  p.min_price
+                    ? formatPrice(p.min_price, p.min_currency ?? "TWD", locale)
                     : undefined
                 }
                 variant="compact"
               />
             </RevealOnScroll>
-          )}
-          {featured.results[1] && (
-            <RevealOnScroll delay={100} class="h-full">
-              <ProductCard
-                slug={featured.results[1].slug}
-                name={featured.results[1].name ?? featured.results[1].slug}
-                shortDescription={
-                  featured.results[1].short_description ?? undefined
-                }
-                category={featured.results[1].category}
-                imageUrl={firstImage(featured.results[1].image_urls)}
-                priceFrom={
-                  featured.results[1].min_price
-                    ? formatPrice(
-                        featured.results[1].min_price ?? 0,
-                        featured.results[1].min_currency ?? "TWD",
-                        locale,
-                      )
-                    : undefined
-                }
-                variant="compact"
-              />
-            </RevealOnScroll>
-          )}
-          {featured.results[2] && (
-            <RevealOnScroll delay={200} class="h-full">
-              <ProductCard
-                slug={featured.results[2].slug}
-                name={featured.results[2].name ?? featured.results[2].slug}
-                shortDescription={
-                  featured.results[2].short_description ?? undefined
-                }
-                category={featured.results[2].category}
-                imageUrl={firstImage(featured.results[2].image_urls)}
-                priceFrom={
-                  featured.results[2].min_price
-                    ? formatPrice(
-                        featured.results[2].min_price ?? 0,
-                        featured.results[2].min_currency ?? "TWD",
-                        locale,
-                      )
-                    : undefined
-                }
-                variant="compact"
-              />
-            </RevealOnScroll>
-          )}
+          ))}
         </div>
       )
     }
